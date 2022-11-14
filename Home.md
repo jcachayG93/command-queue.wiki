@@ -1,5 +1,6 @@
 ## Command Queue
 An **angular** library that implements a way to update the UI inmediatelly while the commands are put in a queue to be processed at the server pace.
+
 ## Features
 - The user can see the changes inmediatelly after an action is taken.
 - No need to reload the ViewModel from the server after each command, as the local copy is kept in sync.
