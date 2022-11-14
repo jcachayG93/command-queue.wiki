@@ -6,3 +6,6 @@ An **angular** library that implements a way to update the UI inmediatelly while
 - A roll-back mechanism acts when an error happens, reloading the ViewModel from the server and emitting a notification so the app can show a message to the user.
 - Designed to use **Optimistic Concurrency.**
 
+## Understanding how it works
+See the example in the next sections.
+
