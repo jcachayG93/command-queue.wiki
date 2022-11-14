@@ -1,12 +1,17 @@
 ## Command Queue
-An **angular** library that implements a way to update the UI inmediatelly while the commands are put in a queue to be processed at the server pace.
+An **angular** library to update the UI immediately while the commands are put in a queue to be processed at the server pace.
+
+## Advantages
+- Makes an app very responsive.
+- Reduces server cost because we can afford longer latencies.
+- Reduces bandwidth usage because we don't need to reload the model constantly.
 
 ## Features
-- The user can see the changes inmediatelly after an action is taken.
-- No need to reload the ViewModel from the server after each command, as the local copy is kept in sync.
+- The user can see the changes immediately after an action is taken.
+- A local copy of the View-Model is kept up to date, so there is no need to reload it after each command.
 - A roll-back mechanism acts when an error happens, reloading the ViewModel from the server and emitting a notification so the app can show a message to the user.
 - Designed to use **Optimistic Concurrency.**
 
 ## Understanding how it works
-See the example in the next sections.
+Please take a look at the example in the following sections.
 
