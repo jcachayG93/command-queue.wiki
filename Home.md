@@ -15,3 +15,5 @@ An **angular** library to update the UI immediately while the commands are put i
 ## Understanding how it works
 Please take a look at the example in the following sections.
 
+***I appreciate you taking the time to read this documentation. Understanding a library can be taunting. If this documentation is not clear, please send me an email to [Julio Cachay](mailto:jcachay@mktg33.com)***
+
