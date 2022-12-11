@@ -9,22 +9,29 @@ You will also need to create the following classes:
 - Commands for each action that mutates the data.
 - a ViewModel that represents the data.
 
-For examples of these implementations, see [The example app in StackBlitz](https://stackblitz.com/edit/angular-ivy-rbtbbt?file=README.md) and the following sections.
+For examples of these implementations, see [The example project](https://github.com/jcachayG93/command-queue-example-v2) and the following sections.
 
-## Optimistic Concurrency and the Command Queue
+## Optimistic Concurrency and the Command Queue, a class that extends this:
+```
+export abstract class ConcurrencyToken
+{
 
-The data has a version number. When the library reads the data from the server, it receives and store this number. Each time a command is sent to the server, the version is also sent. The server responds with the new, updated, version.
+}
+```
+Whichever data the token contains is not a concern of this library. All is does is store the token from one response and pass it to the next request. 
 
-The library adds the commands to a queue, to be executed one after another. So when a command executes it will be sent with the model version returned from the previous request.
+For example, you could have a data version value as a property of this token, and so, the token represents this value.
+
+When the library reads the data from the server, it receives and store the token. Each time a command is sent to the server, the token received as a response from the previous request is also sent, and so on.
 
 ## Synchronized local view model
-With each command, the library will apply an update function to the local copy of the ViewModel so it does not have to reload one from the server each time. This way the user can be the result of the action immediately despite server latency.
+With each command, the library will apply an update function to the local copy of the View-model, so it does not have to reload one from the server each time. This way the user can be the result of the action immediately despite server latency.
 
 ## Command Cancellation & rollback
 If the server response contains an error, the library will:
 - Cancel pending commands.
-- Reload the ViewModel, effectively rolling back any pending command.
-- Notify the user (the client app can handle this notification, for example, showing a dialog)
+- Reload the View model, effectively rolling back all pending commands.
+- Notify the user, via a subject (the client app can handle this notification, for example, showing a dialog)
 
 ## API
 The [CommandQueueDataManagerService](https://github.com/jcachayG93/command-queue/blob/main/src/workspace/projects/jcg-command-queue/src/lib/api/command-queue-data-manager.service.ts) is the main api to interact with the library. 
@@ -39,10 +46,10 @@ This observable resolves once the ViewModel is read, which means, this property 
 ```
 abstract get viewModel() : CommandQueueViewModel | null;
 ```
-The viewModel property type is the **CommandQueueViewModel** interface, but you can cast it to the ViewModel that is been used in the **ViewModelDataReader**, for example:
+The view-Model property type is the **CommandQueueViewModel** interface, but you can cast it to the View-Model used by your implementations.
 
 ### Execute commands
-> Adds a command to the queue to be processed at the server pace while updating the local viewModel immediately.
+> Adds a command to the queue to be processed at the server pace while updating the local view-Model immediately.
 ```
 abstract executeCommand(cmd : CommandQueueCommand):void;
 ```
