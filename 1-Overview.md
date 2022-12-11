@@ -103,8 +103,9 @@ The following method cancels all pending commands:
 ```
 abstract cancelCommands():void;
 ```
-### get the current local model version
+### get the current local concurrency token.
+This is the last concurrency token received after executing the previous command.
 ```
-abstract get modelVersion():number;
+abstract get currentToken():ConcurrencyToken | null;
 ```
 
