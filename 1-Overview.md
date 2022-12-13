@@ -53,11 +53,13 @@ The view-Model property type is the **CommandQueueViewModel** interface, but you
 ```
 abstract executeCommand(cmd : CommandQueueCommand):void;
 ```
-### See how many commands are in the queue
-It is a good idea to have a UI element that tells the user how many commands are pending to be processed, perhaps a progress bar. To get the value for this use the following property:
+### Get the commands in the queue
+The commands in the queue are commands that have not been processed by the server but those changes are reflected in the view-model (because the view-model is updated instantly.
+
+This method is used to get the pending commands
 
 ```
-abstract get commandsInQueue():number;
+abstract get pendingCommands():CommandQueueCommand[];
 ```
 
 ### Notifications
