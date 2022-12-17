@@ -53,6 +53,14 @@ The view-Model property type is the **CommandQueueViewModel** interface, but you
 ```
 abstract executeCommand(cmd : CommandQueueCommand):void;
 ```
+
+### Execute batch commands with view-model assertion
+This is a variant that allows to pass a batch of commands. The view-model is updated and then asserted before the commands are added to the queue
+```
+ abstract executeCommands(cmds:CommandQueueCommand[],
+                  assertFunction : IAssertViewModelFunction):void;
+```
+
 ### Get the commands in the queue
 The commands in the queue are commands that have not been processed by the server but those changes are reflected in the view-model (because the view-model is updated instantly.
 
