@@ -1,9 +1,9 @@
 ## Required Services & Types
 
-This library requires you to provide implementations for the following services via the angular Dependency Injection Container:
+This library requires you to provide implementations for the following types:
 - CommandQueueDataService
-- CommandQueueUpdateViewModelFunctionFactoryService
-- CommandQueueViewModelReaderService
+- CommandQueueUpdateViewModelFunctionFactory
+- CommandQueueViewModelReader
 
 You will also need to create the following classes:
 - Commands for each action that mutates the data.
@@ -18,11 +18,11 @@ export abstract class ConcurrencyToken
 
 }
 ```
-Whichever data the token contains is not a concern of this library. All is does is store the token from one response and pass it to the next request. 
+Whichever data the token contains is not a concern of this library. All it does is store the token from one response and pass it to the next request. 
 
 For example, you could have a data version value as a property of this token, and so, the token represents this value.
 
-When the library reads the data from the server, it receives and store the token. Each time a command is sent to the server, the token received as a response from the previous request is also sent, and so on.
+When the library reads the data from the server, it receives and stores the token. Each time a command is sent to the server, the token received as a response from the previous request is also sent, and so on.
 
 ## Synchronized local view model
 With each command, the library will apply an update function to the local copy of the View-model, so it does not have to reload one from the server each time. This way the user can be the result of the action immediately despite server latency.
@@ -34,30 +34,40 @@ If the server response contains an error, the library will:
 - Notify the user, via a subject (the client app can handle this notification, for example, showing a dialog)
 
 ## API
-The [CommandQueueDataManagerService](https://github.com/jcachayG93/command-queue/blob/main/src/workspace/projects/jcg-command-queue/src/lib/api/command-queue-data-manager.service.ts) is the main api to interact with the library. 
+The [CommandQueueDataManager](https://github.com/jcachayG93/command-queue/blob/main/src/workspace/projects/jcg-command-queue/src/lib/api/CommandQueueDataManager.ts) is the main api to interact with the library. You can use this class or extend it.
+
+It constructor has the following signature:
+```
+ constructor(
+    private reader : CommandQueueViewModelReader,
+    private queueFactory : QueueFactory,
+    private updateViewModelFunctionFactory : CommandQueueUpdateViewModelFunctionFactory) {
+    this.initializeQueue();
+  }
+```
 
 ### Read the ViewModel
 The first thing to do is to read the ViewModel
 
 ```
-abstract readViewModel():Observable<void>;
+readViewModel():Observable<void>;
 ```
 This observable resolves once the ViewModel is read, which means, this property is not null
 ```
-abstract get viewModel() : CommandQueueViewModel | null;
+get viewModel() : CommandQueueViewModel | null;
 ```
 The view-Model property type is the **CommandQueueViewModel** interface, but you can cast it to the View-Model used by your implementations.
 
 ### Execute commands
 > Adds a command to the queue to be processed at the server pace while updating the local view-Model immediately.
 ```
-abstract executeCommand(cmd : CommandQueueCommand):void;
+executeCommand(cmd : CommandQueueCommand):void;
 ```
 
 ### Execute batch commands with view-model assertion
 This is a variant that allows to pass a batch of commands. The view-model is updated and then asserted before the commands are added to the queue
 ```
- abstract executeCommands(cmds:CommandQueueCommand[],
+ executeCommands(cmds:CommandQueueCommand[],
                   assertFunction : IAssertViewModelFunction):void;
 ```
 
@@ -67,15 +77,15 @@ The commands in the queue are commands that have not been processed by the serve
 This method is used to get the pending commands
 
 ```
-abstract get pendingCommands():CommandQueueCommand[];
+get pendingCommands():CommandQueueCommand[];
 ```
 
 ### Notifications
 Notifications are available as properties, the client app can subscribe to this subjects as needed.
 
-#### onViewModelChanged notification
+#### onViewModelUpdated notification
 ```
-abstract get onViewModelChanged():Subject<void>;
+abstract get onViewModelUpdated():Subject<void>;
 ```
 > Emits when the view model changes: data is read, a command is executed or an error occurs and the data is reloaded.
 
@@ -83,13 +93,13 @@ For example, I use this notification for a large application that has components
 
 #### onViewModelReadFromServer
 ```
-abstract get onViewModelReadFromServer():Subject<void>;
+get onViewModelReadFromServer():Subject<void>;
 ```
 > Emits when the view model is read from the server. 
 
 This happens when you subscribe to this method:
 ```
-abstract readViewModel():Observable<void>;
+readViewModel():Observable<void>;
 ``` 
 
 Or when a write error occurs and the data is reloaded.
@@ -98,7 +108,7 @@ Or when a write error occurs and the data is reloaded.
 #### onWriteErrorOcurred
 
 ```
- abstract get onWriteErrorOccurred():Subject<Error>;
+get onWriteErrorOccurred():Subject<Error>;
 ```
 
 > Emits when a command is rejected by the server.
@@ -111,11 +121,11 @@ You should notify the user when this happens, because the pending commands will 
 The following method cancels all pending commands:
 
 ```
-abstract cancelCommands():void;
+cancelCommands():void;
 ```
 ### get the current local concurrency token.
 This is the last concurrency token received after executing the previous command.
 ```
-abstract get currentToken():ConcurrencyToken | null;
+get currentToken():ConcurrencyToken | null;
 ```
 
