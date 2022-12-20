@@ -2,7 +2,7 @@
 An **angular** library to update the UI immediately while the commands are put in a queue to be processed at the server pace.
 
 ## Advantages
-- Makes an app very responsive.
+- App responsiveness.
 - Reduces server cost because we can afford longer latencies.
 - Reduces bandwidth usage because we don't need to reload the model constantly.
 
